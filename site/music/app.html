@@ -126,9 +126,44 @@
   }
 
   // ---------- Sounds (made with code, no audio files needed) ----------
+  var master = null, unlocked = false;
+
+  // Phones (especially iPhones) treat web audio as "ambient" sound: the silent
+  // switch mutes it and the volume buttons may not control it. Asking for
+  // "playback" mode makes it behave like music instead.
+  function unlockPhoneAudio() {
+    if (unlocked) return;
+    unlocked = true;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    // Older iPhones: playing a tiny silent sound through an <audio> tag
+    // switches the page into media-playback mode.
+    try {
+      var rate = 8000, n = 800, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+      function str(o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }
+      str(0, "RIFF"); v.setUint32(4, 36 + n, true); str(8, "WAVE"); str(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true);
+      v.setUint16(34, 8, true); str(36, "data"); v.setUint32(40, n, true);
+      for (var i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      var a = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+      a.setAttribute("playsinline", ""); a.loop = true; a.volume = 0.01;
+      var p = a.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
   function startAudio() {
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === "suspended") ctx.resume();
+    unlockPhoneAudio();
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // One master channel, with a compressor so the beat is louder and
+      // more even on small phone speakers without distorting.
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 4;
+      master = ctx.createGain();
+      master.gain.value = 1.6;
+      master.connect(comp); comp.connect(ctx.destination);
+    }
+    if (ctx.state !== "running") ctx.resume();
   }
 
   function noise(duration) {
@@ -144,7 +179,7 @@
   function hit(row) {
     var t = ctx.currentTime;
     var g = ctx.createGain();
-    g.connect(ctx.destination);
+    g.connect(master);
 
     if (row === 0) {            // kick
       var o = ctx.createOscillator();
@@ -153,6 +188,15 @@
       g.gain.setValueAtTime(0.9, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
       o.connect(g); o.start(t); o.stop(t + 0.3);
+      // Phone speakers can't play very low notes, so add a short "click"
+      // on top of the kick that you can hear on any speaker.
+      var c = ctx.createOscillator(), cg = ctx.createGain();
+      c.type = "triangle";
+      c.frequency.setValueAtTime(320, t);
+      c.frequency.exponentialRampToValueAtTime(120, t + 0.04);
+      cg.gain.setValueAtTime(0.6, t);
+      cg.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      c.connect(cg); cg.connect(master); c.start(t); c.stop(t + 0.07);
     } else if (row === 1) {     // snare
       var n = noise(0.2);
       var f = ctx.createBiquadFilter();
