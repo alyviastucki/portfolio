@@ -1,0 +1,775 @@
+/* styles.css - written from scratch
+   Theme: late-night listening room. Charcoal wall, paper receipt, spiral notebook,
+   matching the black-and-white look of my professional site.
+   To change the main colors, edit the hex codes in the :root block below. */
+
+:root {
+  --wall: #222222;          /* charcoal background */
+  --panel: #2b2b2b;         /* slightly lighter cards */
+  --ink: #ededed;           /* main light text */
+  --soft: #a3a3a3;          /* quieter grey text */
+  --line: #3a3a3a;          /* thin divider lines */
+  --paper: #f7f6f1;         /* receipt + notebook paper */
+  --paper-ink: #1c1c1c;     /* dark text on paper */
+  --accent: #d8463e;          /* cherry red accent, same as the main site */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--wall);
+  color: var(--ink);
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 0;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+
+/* the Times italic accent word, same as the main site */
+.s {
+  font-family: "Times New Roman", Times, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+
+a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Top of the page ---------- */
+
+.header {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 72px 24px 20px;
+}
+
+.header .tag {
+  display: inline-block;
+  background-color: var(--ink);
+  color: var(--wall);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 10px;
+  margin-bottom: 26px;
+}
+
+.header h1 {
+  color: var(--ink);
+  font-size: clamp(64px, 11vw, 150px);
+  line-height: 0.85;
+  letter-spacing: -0.065em;
+  margin: 0;
+}
+
+.header p {
+  color: var(--soft);
+  font-size: 19px;
+  margin: 22px 0 0;
+  max-width: 560px;
+}
+
+/* sticky-note nav, now in paper white and red */
+.nav {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 18px 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nav a {
+  display: inline-block;
+  background-color: var(--paper);
+  color: var(--paper-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 8px 16px;
+  box-shadow: 3px 4px 0 #111111;
+  transform: rotate(-2deg);
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.nav a:nth-child(even) {
+  transform: rotate(2deg);
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.nav a:hover {
+  background-color: #ffffff;
+  color: var(--paper-ink);
+  transform: rotate(0deg) translateY(-2px);
+}
+
+.nav a.out {
+  background-color: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: none;
+  transform: none;
+}
+
+.content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+.block {
+  padding: 64px 0;
+  border-top: 1px solid var(--line);
+}
+
+.block:first-child {
+  border-top: 0;
+}
+
+.block h2 {
+  color: var(--ink);
+  font-size: clamp(44px, 6vw, 76px);
+  margin: 0 0 10px;
+}
+
+/* breathing room when a heading has no caption under it */
+.block h2 + .chart {
+  margin-top: 28px;
+}
+
+.block .note {
+  color: var(--soft);
+  margin: 0 0 32px;
+}
+
+/* photo + receipt sit side by side on big screens */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+/* ---------- Polaroid photo ---------- */
+
+.polaroid {
+  background-color: #ffffff;
+  color: var(--paper-ink);
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 14px 14px 12px;
+  box-shadow: 6px 8px 0 #111111;
+  transform: rotate(-3deg);
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.polaroid:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+
+/* holds the polaroid plus the "click me" note, so the note stays put while photos print */
+.polaroid-wrap {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.click-me {
+  position: absolute;
+  right: -72px;
+  bottom: -50px;
+  width: 140px;
+  pointer-events: none;
+  transform: rotate(4deg);
+}
+
+.click-me svg {
+  display: block;
+  width: 110px;
+  height: auto;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.click-me span {
+  display: block;
+  margin: -6px 0 0 58px;
+  font-family: "Caveat", "Bradley Hand", cursive;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--accent);
+  transform: rotate(-6deg);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .click-me {
+    right: 0;
+    bottom: -64px;
+    transform: rotate(4deg) scale(0.85);
+    transform-origin: bottom right;
+  }
+}
+
+/* every photo is cropped to the same square-ish frame */
+.polaroid .pic {
+  aspect-ratio: 1 / 1.05;
+  overflow: hidden;
+  background-color: #111111;
+}
+
+.polaroid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+
+.polaroid p {
+  font-family: "Times New Roman", Times, serif;
+  font-style: italic;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  margin: 10px 0 0;
+}
+
+.polaroid p a {
+  color: inherit;
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.polaroid p a:hover {
+  color: var(--accent);
+}
+
+/* "print another" animation: old photo drops away, new one slides out and develops */
+.polaroid.out {
+  animation: photo-out 0.45s ease-in forwards;
+}
+
+.polaroid.in {
+  animation: photo-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.polaroid img.develop {
+  animation: develop 8s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* like real instant film: starts milky grey-blue, then the picture slowly comes through */
+.polaroid .pic {
+  position: relative;
+}
+
+.polaroid .pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: #b9c0bf;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.polaroid .pic.develop::after {
+  animation: film-haze 8s ease-out;
+}
+
+@keyframes photo-out {
+  to { transform: rotate(8deg) translateY(70px); opacity: 0; }
+}
+
+@keyframes photo-in {
+  from { transform: rotate(-3deg) translateY(-90px); opacity: 0; }
+}
+
+@keyframes develop {
+  0%   { filter: grayscale(1) brightness(0.05) contrast(0.3) blur(6px); }
+  15%  { filter: grayscale(1) sepia(0.5) brightness(0.2) contrast(0.4) blur(5px); }
+  35%  { filter: grayscale(1) sepia(0.6) brightness(0.45) contrast(0.55) blur(3px); }
+  55%  { filter: grayscale(1) sepia(0.5) brightness(0.7) contrast(0.7) blur(1.8px); }
+  75%  { filter: grayscale(1) sepia(0.3) brightness(0.88) contrast(0.85) blur(0.8px); }
+  90%  { filter: grayscale(1) sepia(0.1) brightness(0.97) contrast(0.95) blur(0.2px); }
+  100% { filter: grayscale(1); }
+}
+
+@keyframes film-haze {
+  0%   { opacity: 0.85; }
+  30%  { opacity: 0.6; }
+  60%  { opacity: 0.3; }
+  100% { opacity: 0; }
+}
+
+.print-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 34px auto 0;
+  min-height: 46px;
+  padding: 10px 22px;
+  background-color: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.print-btn:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.print-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.print-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* the receipt's heading sits under the polaroid, next to the receipt */
+.receipt-head {
+  max-width: 420px;
+  margin: 40px auto 0;
+  text-align: center;
+}
+
+.receipt-head h2 {
+  margin-bottom: 8px;
+}
+
+.receipt-head .note {
+  margin: 0;
+}
+
+/* ---------- Receipt ---------- */
+
+.receipt {
+  background-color: var(--paper);
+  color: var(--paper-ink);
+  font-family: "Courier Prime", "Courier New", monospace;   /* receipts stay typewriter */
+  font-size: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 28px 28px 22px;
+  box-shadow: 6px 8px 0 #111111;
+  transform: rotate(1.5deg);
+  /* torn zigzag edge along the bottom */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px));
+}
+
+.receipt h2 {
+  color: var(--paper-ink);
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  margin: 0;
+}
+
+.receipt .small {
+  font-size: 0.8rem;
+  text-align: center;
+  margin: 2px 0;
+}
+
+.receipt .dashes {
+  border: 0;
+  border-top: 2px dashed var(--paper-ink);
+  margin: 14px 0;
+}
+
+.receipt ol {
+  padding-left: 22px;
+  margin: 0;
+}
+
+.receipt ol > li {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.receipt ul {
+  font-weight: 400;
+  font-size: 0.85rem;
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+
+.receipt .thanks {
+  text-align: center;
+  font-size: 0.85rem;
+  margin: 8px 0 0;
+}
+
+.barcode {
+  height: 38px;
+  margin: 10px 0 8px;
+  background: repeating-linear-gradient(90deg,
+    var(--paper-ink) 0, var(--paper-ink) 2px, var(--paper) 2px, var(--paper) 4px,
+    var(--paper-ink) 4px, var(--paper-ink) 5px, var(--paper) 5px, var(--paper) 8px);
+}
+
+/* ---------- "On repeat" music player ---------- */
+
+.player {
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  padding: 22px;
+  margin: 0 auto;
+}
+
+.player .bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 16px;
+}
+
+.player h3 {
+  color: var(--ink);
+  font-size: 1.8rem;
+  margin: 0;
+}
+
+/* little red "live" dot that pulses */
+.player .live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.player .live::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.3; }
+}
+
+.video-box {
+  position: relative;
+  padding-bottom: 56.25%;                  /* keeps the 16:9 video shape */
+  height: 0;
+}
+
+.video-box iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ---------- Most played chart (Apple Music Replay) ---------- */
+
+.chart {
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  padding: 10px 22px;
+}
+
+.song {
+  display: grid;
+  grid-template-columns: 28px 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.song:last-child {
+  border-bottom: 0;
+}
+
+.song .rank {
+  color: var(--soft);
+  font-size: 14px;
+  text-align: right;
+}
+
+.song .play {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background-color: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.song .play svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.song .play:hover,
+.song.on .play {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+/* little pulse while the preview is loading */
+.song.loading .play {
+  animation: pulse 0.9s ease-in-out infinite;
+}
+
+.song .names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 7px;
+}
+
+.song .names b {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.song .names span {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.song .track {
+  height: 8px;
+  background-color: #333333;
+}
+
+.song .fill {
+  position: relative;
+  height: 100%;
+  background-color: #6b6b6b;
+  transition: background-color 0.2s;
+}
+
+.song:hover .fill,
+.song.on .fill {
+  background-color: var(--accent);
+}
+
+/* shows how far through the preview you are */
+.song .progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background-color: rgba(255, 255, 255, 0.45);
+}
+
+.song .plays {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.song .plays small {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+
+.chart-note {
+  color: var(--soft);
+  font-size: 13px;
+  margin: 14px 0 0;
+}
+
+@media (max-width: 560px) {
+  .chart { padding: 6px 14px; }
+  .song { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; }
+  .song .rank { display: none; }
+}
+
+/* ---------- Spiral notebook (holds the Tableau graph) ---------- */
+
+.notebook {
+  background-color: var(--paper);
+  color: var(--paper-ink);
+  padding: 42px 26px 24px;
+  position: relative;
+  box-shadow: 6px 8px 0 #111111;
+  /* faint ruled lines like notebook paper */
+  background-image: repeating-linear-gradient(0deg, transparent 0, transparent 31px, #e3e1d8 31px, #e3e1d8 32px);
+}
+
+.notebook::before {
+  /* the row of spiral rings along the top */
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 18px;
+  right: 18px;
+  height: 16px;
+  background: repeating-linear-gradient(90deg,
+    #555555 0, #555555 10px, transparent 10px, transparent 26px);
+  border-radius: 8px;
+}
+
+.notebook h3 {
+  color: var(--paper-ink);
+  font-size: 2.2rem;
+  margin: 0 0 8px;
+}
+
+.notebook p {
+  margin: 0 0 16px;
+}
+
+.tableau-box {
+  text-align: center;
+  overflow-x: auto;
+}
+
+/* ---------- App link card ---------- */
+
+.app-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: center;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  padding: 32px;
+}
+
+.app-card h3 {
+  font-size: clamp(40px, 5vw, 64px);
+  margin: 0 0 10px;
+}
+
+.app-card p {
+  color: var(--soft);
+  margin: 0;
+  max-width: 46ch;
+}
+
+.app-card a,
+.btn {
+  display: inline-block;
+  background-color: var(--ink);
+  color: var(--wall);
+  border: 1px solid var(--ink);
+  text-decoration: none;
+  padding: 13px 24px;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.app-card a:hover,
+.btn:hover {
+  background-color: transparent;
+  color: var(--ink);
+}
+
+/* little drum-machine squares drawn on the card */
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 14px);
+  gap: 4px;
+  margin-top: 18px;
+}
+
+.mini-grid span {
+  height: 14px;
+  background-color: var(--line);
+}
+
+.mini-grid span.on {
+  background-color: var(--accent);
+}
+
+.top-link {
+  margin: 40px 0 0;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px 24px 56px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 760px) {
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 56px;
+  }
+  .app-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

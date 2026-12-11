@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chocolate Milk Beat Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Colors match my professional site: charcoal, light grey, one cherry red accent */
+  :root { --wall:#222222; --panel:#2b2b2b; --ink:#ededed; --soft:#a3a3a3; --line:#3a3a3a; --accent:#d8463e; }
+  * { box-sizing:border-box; }
+  body { background:var(--wall); color:var(--ink); font-family:"Inter Tight","Helvetica Neue",Arial,sans-serif; margin:0; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .top { max-width:900px; margin:0 auto; padding:64px 20px 0; }
+  .tag { display:inline-block; background:var(--ink); color:var(--wall); font-size:13px; font-weight:600; padding:3px 10px; margin-bottom:24px; }
+  h1 { font-size:clamp(56px,10vw,120px); font-weight:600; letter-spacing:-.065em; line-height:.85; margin:0; }
+  h1 em { font-family:"Times New Roman",Times,serif; font-style:italic; font-weight:400; letter-spacing:-.05em; }
+  .sub { color:var(--soft); font-size:18px; margin:20px 0 36px; }
+  .machine { background:var(--panel); border:1px solid var(--line); max-width:900px; margin:0 auto; padding:26px; box-shadow:8px 10px 0 #111; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+  button { font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; border:1px solid var(--ink); background:transparent; color:var(--ink); padding:10px 16px; min-height:44px; transition:background .2s,color .2s; }
+  button:hover { background:var(--ink); color:var(--wall); }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .play { background:var(--accent); border-color:var(--accent); color:#fff; min-width:84px; font-weight:600; }
+  .play:hover { background:#fff; border-color:#fff; color:#1c1c1c; }
+  .row { display:flex; align-items:center; gap:10px; margin:10px 0; }
+  .label { width:64px; font-weight:600; font-size:14px; color:var(--soft); flex-shrink:0; }
+  .steps { display:grid; grid-template-columns:repeat(16,1fr); gap:5px; flex:1; }
+  .step { aspect-ratio:1; min-height:0; padding:0; border:1px solid #444; background:#303030; border-radius:3px; transition:background .1s,transform .1s; }
+  .step:hover { background:#3d3d3d; color:inherit; }
+  .step.group { background:#383838; }
+  .step.on { background:var(--accent); border-color:var(--accent); }
+  .step.now { outline:2px solid var(--ink); outline-offset:1px; transform:scale(1.08); }
+  .tempo { display:flex; align-items:center; gap:10px; margin-left:auto; color:var(--soft); font-size:14px; }
+  .tempo input { accent-color:var(--accent); }
+  .tempo span { color:var(--ink); font-weight:600; }
+  .meter { margin-top:20px; font-size:14px; color:var(--soft); }
+  .links { text-align:center; margin:36px 0 56px; }
+  a { color:var(--ink); font-weight:600; }
+  a:hover { color:var(--accent); }
+  @media (max-width:560px) { .machine { padding:16px; } .label { width:42px; font-size:12px; } .steps { gap:2px; } .tempo { margin-left:0; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="tag">Liv's Music Corner</span>
+  <h1>Chocolate Milk<br><em>Beat Maker</em></h1>
+  <p class="sub">Click squares to build a beat, then press play.</p>
+</div>
+
+<div class="machine">
+  <div class="controls">
+    <button class="play" id="play">Play</button>
+    <button id="clear">Clear</button>
+    <button id="chill">Preset: Chill</button>
+    <button id="boom">Preset: Boom Bap</button>
+    <label class="tempo">Tempo
+      <input type="range" id="tempo" min="60" max="160" value="90">
+      <span id="bpm">90</span> BPM
+    </label>
+  </div>
+
+  <div id="grid"></div>
+
+  <p class="meter" id="info">Tip: press Play first. Your browser needs a click before it will make sound.</p>
+</div>
+
+<p class="links"><a href="scratch.html">&larr; Back to my music page</a></p>
+
+<script>
+  var ROWS = ["Kick", "Snare", "Hat", "Bell"];
+  var STEPS = 16;
+
+  // pattern[row][step] is true when that square is on
+  var pattern = ROWS.map(function () { return new Array(STEPS).fill(false); });
+
+  var ctx = null;
+  var playing = false;
+  var current = 0;
+  var timer = null;
+
+  // ---------- Build the grid of squares ----------
+  var grid = document.getElementById("grid");
+  var cells = [];
+  ROWS.forEach(function (name, r) {
+    var row = document.createElement("div");
+    row.className = "row";
+    var label = document.createElement("div");
+    label.className = "label";
+    label.textContent = name;
+    row.appendChild(label);
+    var steps = document.createElement("div");
+    steps.className = "steps";
+    cells[r] = [];
+    for (var s = 0; s < STEPS; s++) {
+      (function (r, s) {
+        var b = document.createElement("button");
+        b.className = "step" + (Math.floor(s / 4) % 2 === 1 ? " group" : "");
+        b.setAttribute("aria-label", name + " step " + (s + 1));
+        b.setAttribute("aria-pressed", "false");
+        b.onclick = function () {
+          pattern[r][s] = !pattern[r][s];
+          draw();
+          if (pattern[r][s]) { startAudio(); hit(r); }   // preview the sound
+        };
+        steps.appendChild(b);
+        cells[r][s] = b;
+      })(r, s);
+    }
+    row.appendChild(steps);
+    grid.appendChild(row);
+  });
+
+  function draw() {
+    for (var r = 0; r < ROWS.length; r++) {
+      for (var s = 0; s < STEPS; s++) {
+        var c = cells[r][s];
+        c.classList.toggle("on", pattern[r][s]);
+        c.classList.toggle("now", playing && s === current);
+        c.setAttribute("aria-pressed", pattern[r][s]);
+      }
+    }
+  }
+
+  // ---------- Sounds (made with code, no audio files needed) ----------
+  function startAudio() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+  }
+
+  function noise(duration) {
+    var len = Math.floor(ctx.sampleRate * duration);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    return src;
+  }
+
+  function hit(row) {
+    var t = ctx.currentTime;
+    var g = ctx.createGain();
+    g.connect(ctx.destination);
+
+    if (row === 0) {            // kick
+      var o = ctx.createOscillator();
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+      g.gain.setValueAtTime(0.9, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g); o.start(t); o.stop(t + 0.3);
+    } else if (row === 1) {     // snare
+      var n = noise(0.2);
+      var f = ctx.createBiquadFilter();
+      f.type = "highpass"; f.frequency.value = 1500;
+      g.gain.setValueAtTime(0.5, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      n.connect(f); f.connect(g); n.start(t);
+    } else if (row === 2) {     // hi-hat
+      var h = noise(0.08);
+      var hf = ctx.createBiquadFilter();
+      hf.type = "highpass"; hf.frequency.value = 7000;
+      g.gain.setValueAtTime(0.3, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      h.connect(hf); hf.connect(g); h.start(t);
+    } else {                    // bell
+      var b = ctx.createOscillator();
+      b.type = "triangle";
+      b.frequency.value = 659;
+      g.gain.setValueAtTime(0.35, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+      b.connect(g); b.start(t); b.stop(t + 0.6);
+    }
+  }
+
+  // ---------- Playing the loop ----------
+  function stepTime() {
+    var bpm = Number(document.getElementById("tempo").value);
+    return (60 / bpm / 4) * 1000;      // one square = a sixteenth note
+  }
+
+  function tick() {
+    draw();
+    for (var r = 0; r < ROWS.length; r++) {
+      if (pattern[r][current]) hit(r);
+    }
+    current = (current + 1) % STEPS;
+    timer = setTimeout(tick, stepTime());
+  }
+
+  function togglePlay() {
+    startAudio();
+    var btn = document.getElementById("play");
+    if (playing) {
+      playing = false;
+      clearTimeout(timer);
+      btn.textContent = "Play";
+      draw();
+    } else {
+      playing = true;
+      current = 0;
+      btn.textContent = "Stop";
+      tick();
+    }
+  }
+
+  // ---------- Buttons ----------
+  function setPattern(rows) {
+    for (var r = 0; r < ROWS.length; r++) {
+      for (var s = 0; s < STEPS; s++) pattern[r][s] = rows[r].indexOf(s) !== -1;
+    }
+    draw();
+  }
+
+  document.getElementById("play").onclick = togglePlay;
+  document.getElementById("clear").onclick = function () { setPattern([[], [], [], []]); };
+  document.getElementById("chill").onclick = function () {
+    setPattern([[0, 8, 10], [4, 12], [2, 6, 10, 14], [3, 11, 15]]);
+    document.getElementById("tempo").value = 80; document.getElementById("bpm").textContent = 80;
+  };
+  document.getElementById("boom").onclick = function () {
+    setPattern([[0, 3, 8, 11], [4, 12], [0, 2, 4, 6, 8, 10, 12, 14], [7, 15]]);
+    document.getElementById("tempo").value = 92; document.getElementById("bpm").textContent = 92;
+  };
+  document.getElementById("tempo").oninput = function () {
+    document.getElementById("bpm").textContent = this.value;
+  };
+
+  draw();
+</script>
+</body>
+</html>
